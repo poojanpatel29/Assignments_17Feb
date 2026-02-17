@@ -77,21 +77,17 @@ class ResponseSeed(BaseModel):
     author_id: int
 
 
-class BlogWithCategories(BaseModel):
-    id: int
+class BlogNested(BaseModel):
     title: str
-    categories: List[ResponseCategory]
-
-    class Config:
-        from_attributes = True
+    categories: List[str]
 
 
 class ResponseAuthorEager(BaseModel):
-    id: int
     name: str
-    email: EmailStr
-    profile: Optional[ResponseProfile] = None
-    blogs: List[BlogWithCategories]
+    profile: Optional[str] = None
+    blogs: List[BlogNested]
 
-    class Config:
-        from_attributes = True
+class ResponseBlogEager(BaseModel):
+    title: str
+    author: Optional[str] = None
+    categories: List[str]
