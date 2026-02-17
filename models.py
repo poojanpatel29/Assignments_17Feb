@@ -11,7 +11,9 @@ class Author(Base):
     name = Column(String)
     email = Column(String, unique=True)
 
-    profile = relationship("Profile", back_populates="author", uselist=False, cascade="all, delete-orphan")
+    profile = relationship(
+        "Profile", back_populates="author", uselist=False, cascade="all, delete-orphan"
+    )
     blog = relationship("Blog", back_populates="author")
 
 
@@ -36,7 +38,9 @@ class Blog(Base):
     )
 
     author = relationship("Author", back_populates="blog")
-    blogcategory = relationship("BlogCategory", back_populates="blog", cascade="all, delete-orphan")
+    blogcategory = relationship(
+        "BlogCategory", back_populates="blog", cascade="all, delete-orphan"
+    )
 
 
 class Category(Base):
@@ -45,7 +49,9 @@ class Category(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String)
 
-    blogcategory = relationship("BlogCategory", back_populates="category", cascade="all, delete-orphan")
+    blogcategory = relationship(
+        "BlogCategory", back_populates="category", cascade="all, delete-orphan"
+    )
 
 
 class BlogCategory(Base):
@@ -55,5 +61,5 @@ class BlogCategory(Base):
     blog_id = Column(Integer, ForeignKey("blogs.id", ondelete="CASCADE"))
     category_id = Column(Integer, ForeignKey("categories.id", ondelete="CASCADE"))
 
-    blog = relationship("Blog", back_populates="categories")
-    category = relationship("Category", back_populates="blogs")
+    blog = relationship("Blog", back_populates="blogcategory")
+    category = relationship("Category", back_populates="blogcategory")
