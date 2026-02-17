@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
+from helper import filter_by_category
+from helper import blog_not_found, author_not_found, paginate
 from sqlalchemy.orm import Session, joinedload
 from database import get_db
 from models import Author, Blog, BlogCategory
@@ -9,6 +11,8 @@ router = APIRouter()
 
 @router.get("/eager/author/{id}", response_model=ResponseAuthorEager)
 def get_author_eager(id: int, db: Session = Depends(get_db)):
+
+    author_not_found(db, id)
 
     author = (
         db.query(Author)
@@ -21,9 +25,6 @@ def get_author_eager(id: int, db: Session = Depends(get_db)):
         .filter(Author.id == id)
         .first()
     )
-
-    if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
 
     return {
         "name": author.name,
@@ -41,6 +42,8 @@ def get_author_eager(id: int, db: Session = Depends(get_db)):
 @router.get("/eager/blog/{id}", response_model=ResponseBlogEager)
 def get_blog_eager(id: int, db: Session = Depends(get_db)):
 
+    blog_not_found(db, id)
+
     blog = (
         db.query(Blog)
         .options(
@@ -52,9 +55,6 @@ def get_blog_eager(id: int, db: Session = Depends(get_db)):
         .first()
     )
 
-    if not blog:
-        raise HTTPException(status_code=404, detail="Blog not found")
-
     return {
         "title": blog.title,
         "author": blog.author.name if blog.author else None,
@@ -62,3 +62,14 @@ def get_blog_eager(id: int, db: Session = Depends(get_db)):
             bc.category.name for bc in blog.blogcategory
         ]
     }
+
+
+@router.get("/blogs")
+def get_blogs(page: int|None = None, limit: int|None = None, category:str|None=None, db: Session = Depends(get_db)):
+    if page and limit:
+        return paginate(db,page,limit)
+
+    if category:
+        return filter_by_category(db,category)
+    
+    return db.query(Blog).all()
